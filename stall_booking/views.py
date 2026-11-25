@@ -1,7 +1,9 @@
 import csv
+import re
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.db.models import Q
 from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django_filters.rest_framework import DjangoFilterBackend
@@ -85,6 +87,21 @@ def export(request):
 class StallBookingListCreateView(generics.ListCreateAPIView):
     queryset = StallBooking.objects.all()
     serializer_class = StallBookingSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        search = self.request.query_params.get("search", "").strip()
+        if not search:
+            return qs
+
+        # Match a stall number as its own token in comma-separated stall_no
+        # e.g. "b57" matches "B20,B22,B57" (case-insensitive, ignores spaces)
+        stall_regex = rf"(^|,)\s*{re.escape(search)}\s*(,|$)"
+        return qs.filter(
+            Q(company__icontains=search)
+            | Q(chief_executive__icontains=search)
+            | Q(stall_no__iregex=stall_regex)
+        )
 
 
 class StallBookingRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
