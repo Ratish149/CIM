@@ -1,5 +1,52 @@
 from django.db import models
 
+# Same 3 sessions every day (17–26 December 2026)
+SESSION_TIMES = [
+    ("A", "9:30 AM – 11:30 AM"),
+    ("B", "12:00 PM – 2:00 PM"),
+    ("C", "3:00 PM – 5:00 PM"),
+]
+SESSION_TIME_LABELS = [label for _, label in SESSION_TIMES]
+
+
+class SlotAvailability(models.Model):
+    """
+    Admin close/open toggle for a zone + date + session.
+
+    By default every slot is available. Create/update a row here only when
+    you need to close (or reopen) a specific session.
+    """
+
+    zone = models.CharField(max_length=100, db_index=True)
+    # e.g. "17 December 2026" — same format as LearnAndWorkBooking.date
+    date = models.CharField(max_length=50, db_index=True)
+    # e.g. "9:30 AM – 11:30 AM" — one of SESSION_TIME_LABELS
+    time = models.CharField(max_length=50)
+    is_available = models.BooleanField(
+        default=True,
+        help_text="Uncheck to close this slot so it cannot be booked.",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Slot Availability"
+        verbose_name_plural = "Slot Availabilities"
+        ordering = ["date", "time", "zone"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["zone", "date", "time"],
+                name="unique_slot_zone_date_time",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["zone", "date"]),
+        ]
+
+    def __str__(self):
+        status = "Available" if self.is_available else "Closed"
+        return f"{self.zone} | {self.date} | {self.time} — {status}"
+
 
 class LearnAndWorkBooking(models.Model):
     """
