@@ -38,10 +38,10 @@ CORS_ALLOWED_ORIGINS = [
     "https://www.biratbazaar.com",
     "https://biratbazaar.com",
     "https://cim.baliyoventures.com",
-    "https://important-attending-easy-titanium.trycloudflare.com",
+    "https://honors-shoppers-obtained-infants.trycloudflare.com",
 ]
 CSRF_TRUSTED_ORIGINS = [
-    "https://important-attending-easy-titanium.trycloudflare.com",
+    "https://honors-shoppers-obtained-infants.trycloudflare.com",
     "http://127.0.0.1",
     "https://cim.baliyoventures.com",
     "https://biratbazaar.com",

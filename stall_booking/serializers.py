@@ -64,6 +64,13 @@ class ThematicSessionSerializer(serializers.ModelSerializer):
 
 class ThematicRegistrationSerializer(serializers.ModelSerializer):
     sessions = ThematicSessionSerializer(many=True, read_only=True)
+    session_ids = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=ThematicSession.objects.all(),
+        source="sessions",
+        write_only=True,
+        required=False,
+    )
 
     class Meta:
         model = ThematicRegistration
@@ -94,10 +101,118 @@ class ThematicRegistrationSerializer(serializers.ModelSerializer):
             "hotel",
             "status",
             "sessions",
+            "session_ids",
             "additional_info",
             "presentation_slide",
             "opportunity_wall",
+            # Opportunity Wall · Bazaar
+            "bazaar",
+            "bazaar_name",
+            "role",
+            "role_label",
+            "headline",
+            "description",
+            "sector",
+            "products",
+            "capacity",
+            "required_volume",
+            "moq",
+            "certifications",
+            "seeking",
+            "volume",
+            "frequency",
+            "markets",
+            "hs_code",
+            "business_stage",
+            "amount",
+            "annual_revenue",
+            "use_of_funds",
+            "investor_type",
+            "ticket_size",
+            "instrument",
+            "stage_preference",
+            "innovation_area",
+            "stage",
+            "ip_status",
+            "institution",
+            "demo",
+            "wants_meeting",
+            "consent_publish",
+            "opportunity_sheet",
         ]
+        read_only_fields = ["status"]
+        extra_kwargs = {
+            # Text-like fields
+            **{
+                field: {"required": False, "allow_null": True, "allow_blank": True}
+                for field in [
+                    "organization",
+                    "designation",
+                    "address",
+                    "email",
+                    "contact",
+                    "participant",
+                    "opportunity_theme1",
+                    "opportunity_theme2",
+                    "opportunity_theme3",
+                    "business_connections",
+                    "flight_no",
+                    "return_flight_no",
+                    "airline",
+                    "food",
+                    "hotel_accomodation",
+                    "hotel",
+                    "additional_info",
+                    "bazaar",
+                    "bazaar_name",
+                    "role",
+                    "role_label",
+                    "headline",
+                    "description",
+                    "sector",
+                    "products",
+                    "capacity",
+                    "required_volume",
+                    "moq",
+                    "certifications",
+                    "seeking",
+                    "volume",
+                    "frequency",
+                    "markets",
+                    "hs_code",
+                    "business_stage",
+                    "amount",
+                    "annual_revenue",
+                    "use_of_funds",
+                    "investor_type",
+                    "ticket_size",
+                    "instrument",
+                    "stage_preference",
+                    "innovation_area",
+                    "stage",
+                    "ip_status",
+                    "institution",
+                    "demo",
+                    "wants_meeting",
+                    "consent_publish",
+                ]
+            },
+            # Date / time / file fields (no allow_blank)
+            **{
+                field: {"required": False, "allow_null": True}
+                for field in [
+                    "arrival_date",
+                    "departure_date",
+                    "flight_time",
+                    "return_flight_time",
+                    "check_in_date",
+                    "check_out_date",
+                    "presentation_slide",
+                    "opportunity_wall",
+                    "opportunity_sheet",
+                ]
+            },
+        }
 
 
 class GuidedTourSerializer(serializers.ModelSerializer):

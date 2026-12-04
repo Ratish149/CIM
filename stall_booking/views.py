@@ -10,6 +10,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, generics, status
 from rest_framework.decorators import api_view
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from .filters import ThematicRegistrationFilter
@@ -214,6 +215,23 @@ class ThematicSessionRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPI
     serializer_class = ThematicSessionSerializer
 
 
+def _parse_session_ids(data):
+    """Accept session IDs from JSON list, FormData getlist, or comma-separated string."""
+    if hasattr(data, "getlist"):
+        values = data.getlist("session_ids") or data.getlist("sessions")
+        if values:
+            return [v for v in values if str(v).strip() != ""]
+
+    raw = data.get("session_ids", data.get("sessions", []))
+    if raw in (None, ""):
+        return []
+    if isinstance(raw, str):
+        return [s.strip() for s in raw.split(",") if s.strip()]
+    if isinstance(raw, (list, tuple)):
+        return list(raw)
+    return [raw]
+
+
 # ListCreate view for ThematicRegistration
 class ThematicRegistrationListCreateView(generics.ListCreateAPIView):
     queryset = (
@@ -221,18 +239,29 @@ class ThematicRegistrationListCreateView(generics.ListCreateAPIView):
     )
     serializer_class = ThematicRegistrationSerializer
     pagination_class = CustomPagination
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_class = ThematicRegistrationFilter
-    search_fields = ["name", "contact", "organization"]
+    search_fields = [
+        "name",
+        "contact",
+        "organization",
+        "bazaar",
+        "bazaar_name",
+        "headline",
+        "role",
+    ]
 
     def perform_create(self, serializer):
-        sessions_data = self.request.data.get("sessions", [])
         registration = serializer.save()
-        if sessions_data:
-            sessions = ThematicSession.objects.filter(id__in=sessions_data)
-            registration.sessions.set(sessions)
 
-        # Send confirmation email to participant and alert to CIM admin
+        # Legacy/FormData: also accept sessions / session_ids outside serializer source
+        if not registration.sessions.exists():
+            sessions_data = _parse_session_ids(self.request.data)
+            if sessions_data:
+                sessions = ThematicSession.objects.filter(id__in=sessions_data)
+                registration.sessions.set(sessions)
+
         send_thematic_registration_emails(registration)
 
     def create(self, request, *args, **kwargs):
@@ -254,19 +283,26 @@ class ThematicRegistrationRetrieveUpdateDestroyView(
 ):
     queryset = ThematicRegistration.objects.all().prefetch_related("sessions")
     serializer_class = ThematicRegistrationSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def perform_update(self, serializer):
+        registration = serializer.save()
+        sessions_data = _parse_session_ids(self.request.data)
+        if sessions_data:
+            sessions = ThematicSession.objects.filter(id__in=sessions_data)
+            registration.sessions.set(sessions)
 
     def update(self, request, *args, **kwargs):
+        partial = kwargs.pop("partial", False)
         instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
 
-        # Update the status field directly
         if "status" in request.data:
-            instance.status = request.data["status"]  # Update status directly
+            instance.status = request.data["status"]
 
-        # Save the updated instance
         self.perform_update(serializer)
-        return Response(serializer.data)
+        return Response(self.get_serializer(instance).data)
 
 
 # ListCreate view for GuidedTour

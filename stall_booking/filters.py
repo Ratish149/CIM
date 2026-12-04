@@ -7,12 +7,12 @@ from .models import ThematicRegistration
 class ThematicRegistrationFilter(django_filters.FilterSet):
     """
     FilterSet for ThematicRegistration allowing searching and filtering
-    by name, contact number, and organization.
+    by name, contact number, organization, and Opportunity Wall bazaar fields.
     """
 
     search = django_filters.CharFilter(
         method="filter_by_search",
-        label="Search (name, contact number, organization)",
+        label="Search (name, contact number, organization, bazaar, headline)",
     )
     name = django_filters.CharFilter(
         field_name="name",
@@ -44,6 +44,26 @@ class ThematicRegistrationFilter(django_filters.FilterSet):
         choices=ThematicRegistration.STATUS_CHOICES,
         label="Status",
     )
+    bazaar = django_filters.CharFilter(
+        field_name="bazaar",
+        lookup_expr="icontains",
+        label="Bazaar key",
+    )
+    bazaar_name = django_filters.CharFilter(
+        field_name="bazaar_name",
+        lookup_expr="icontains",
+        label="Bazaar name",
+    )
+    role = django_filters.CharFilter(
+        field_name="role",
+        lookup_expr="icontains",
+        label="Bazaar role",
+    )
+    headline = django_filters.CharFilter(
+        field_name="headline",
+        lookup_expr="icontains",
+        label="Opportunity headline",
+    )
 
     class Meta:
         model = ThematicRegistration
@@ -55,6 +75,10 @@ class ThematicRegistrationFilter(django_filters.FilterSet):
             "organization",
             "participant",
             "status",
+            "bazaar",
+            "bazaar_name",
+            "role",
+            "headline",
         ]
 
     def filter_by_search(self, queryset, name, value):
@@ -64,4 +88,8 @@ class ThematicRegistrationFilter(django_filters.FilterSet):
             Q(name__icontains=value)
             | Q(contact__icontains=value)
             | Q(organization__icontains=value)
+            | Q(bazaar__icontains=value)
+            | Q(bazaar_name__icontains=value)
+            | Q(headline__icontains=value)
+            | Q(role__icontains=value)
         )

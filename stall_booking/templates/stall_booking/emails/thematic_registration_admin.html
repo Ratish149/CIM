@@ -246,6 +246,69 @@
                 </div>
                 {% endif %}
 
+                <!-- Opportunity Wall · Bazaar (if any) -->
+                {% if registration.bazaar or registration.headline or registration.role %}
+                <div class="card">
+                    <div class="card-title">Opportunity Wall · Bazaar</div>
+                    <table class="data-table">
+                        {% if registration.bazaar_name or registration.bazaar %}
+                        <tr>
+                            <td class="label">Bazaar:</td>
+                            <td class="val">{{ registration.bazaar_name|default:registration.bazaar }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if registration.role_label or registration.role %}
+                        <tr>
+                            <td class="label">Role:</td>
+                            <td class="val">{{ registration.role_label|default:registration.role }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if registration.headline %}
+                        <tr>
+                            <td class="label">Headline:</td>
+                            <td class="val"><strong>{{ registration.headline }}</strong></td>
+                        </tr>
+                        {% endif %}
+                        {% if registration.description %}
+                        <tr>
+                            <td class="label">Description:</td>
+                            <td class="val">{{ registration.description }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if registration.sector %}
+                        <tr>
+                            <td class="label">Sector:</td>
+                            <td class="val">{{ registration.sector }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if registration.products %}
+                        <tr>
+                            <td class="label">Products:</td>
+                            <td class="val">{{ registration.products }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if registration.seeking %}
+                        <tr>
+                            <td class="label">Seeking:</td>
+                            <td class="val">{{ registration.seeking }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if registration.wants_meeting %}
+                        <tr>
+                            <td class="label">Wants meeting:</td>
+                            <td class="val">{{ registration.wants_meeting }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if registration.consent_publish %}
+                        <tr>
+                            <td class="label">Publish consent:</td>
+                            <td class="val">{{ registration.consent_publish }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+                {% endif %}
+
                 <!-- Travel & Hospitality (if any) -->
                 {% if registration.food or registration.hotel_accomodation or registration.flight_no or registration.hotel %}
                 <div class="card">

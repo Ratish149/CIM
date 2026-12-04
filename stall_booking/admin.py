@@ -49,10 +49,32 @@ class PanelistAdmin(ModelAdmin):
     }
 
 
+class ThematicRegistrationAdmin(ModelAdmin):
+    list_display = (
+        "name",
+        "organization",
+        "contact",
+        "bazaar_name",
+        "role_label",
+        "status",
+    )
+    search_fields = (
+        "name",
+        "organization",
+        "contact",
+        "email",
+        "bazaar",
+        "bazaar_name",
+        "headline",
+        "role",
+    )
+    list_filter = ("status", "participant", "bazaar")
+
+
 admin.site.register(StallBooking, ModelAdmin)
 admin.site.register(SponsorBooking, ModelAdmin)
 admin.site.register(ThematicSession, ThematicSessionAdmin)
-admin.site.register(ThematicRegistration, ModelAdmin)
+admin.site.register(ThematicRegistration, ThematicRegistrationAdmin)
 admin.site.register(GuidedTour, ModelAdmin)
 admin.site.register(SubSession, SubSessionAdmin)
 admin.site.register(Panelist, PanelistAdmin)

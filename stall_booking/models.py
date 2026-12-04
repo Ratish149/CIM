@@ -198,6 +198,47 @@ class ThematicRegistration(models.Model):
         upload_to="opportunity_walls/", blank=True, null=True
     )
 
+    # Opportunity Wall · Bazaar Registration (all text fields)
+    bazaar = models.CharField(max_length=255, null=True, blank=True)
+    bazaar_name = models.CharField(max_length=255, null=True, blank=True)
+    role = models.CharField(max_length=255, null=True, blank=True)
+    role_label = models.CharField(max_length=255, null=True, blank=True)
+    headline = models.CharField(max_length=255, null=True, blank=True)
+    description = models.TextField(null=True, blank=True)
+
+    sector = models.CharField(max_length=255, null=True, blank=True)
+    products = models.TextField(null=True, blank=True)
+    capacity = models.CharField(max_length=255, null=True, blank=True)
+    required_volume = models.CharField(max_length=255, null=True, blank=True)
+    moq = models.CharField(max_length=255, null=True, blank=True)
+    certifications = models.TextField(null=True, blank=True)
+    seeking = models.TextField(null=True, blank=True)
+    volume = models.CharField(max_length=255, null=True, blank=True)
+    frequency = models.CharField(max_length=255, null=True, blank=True)
+    markets = models.TextField(null=True, blank=True)
+    hs_code = models.CharField(max_length=255, null=True, blank=True)
+
+    business_stage = models.CharField(max_length=255, null=True, blank=True)
+    amount = models.CharField(max_length=255, null=True, blank=True)
+    annual_revenue = models.CharField(max_length=255, null=True, blank=True)
+    use_of_funds = models.TextField(null=True, blank=True)
+    investor_type = models.CharField(max_length=255, null=True, blank=True)
+    ticket_size = models.CharField(max_length=255, null=True, blank=True)
+    instrument = models.TextField(null=True, blank=True)
+    stage_preference = models.TextField(null=True, blank=True)
+
+    innovation_area = models.CharField(max_length=255, null=True, blank=True)
+    stage = models.CharField(max_length=255, null=True, blank=True)
+    ip_status = models.CharField(max_length=255, null=True, blank=True)
+    institution = models.CharField(max_length=255, null=True, blank=True)
+    demo = models.CharField(max_length=255, null=True, blank=True)
+
+    wants_meeting = models.CharField(max_length=255, null=True, blank=True)
+    consent_publish = models.CharField(max_length=255, null=True, blank=True)
+    opportunity_sheet = models.FileField(
+        upload_to="opportunity_wall_sheets/", blank=True, null=True
+    )
+
     def __str__(self):
         return f"{self.name} - {self.organization}"
 
