@@ -1,10 +1,9 @@
 from django.db import models
 
-# Same 3 sessions every day (17–26 December 2026)
+# Same 2 sessions every day (17–26 December 2026)
 SESSION_TIMES = [
-    ("A", "9:30 AM – 11:30 AM"),
-    ("B", "12:00 PM – 2:00 PM"),
-    ("C", "3:00 PM – 5:00 PM"),
+    ("A", "10:30 AM – 12:30 PM"),
+    ("B", "1:30 PM – 3:30 PM"),
 ]
 SESSION_TIME_LABELS = [label for _, label in SESSION_TIMES]
 
@@ -20,7 +19,7 @@ class SlotAvailability(models.Model):
     zone = models.CharField(max_length=100, db_index=True)
     # e.g. "17 December 2026" — same format as LearnAndWorkBooking.date
     date = models.CharField(max_length=50, db_index=True)
-    # e.g. "9:30 AM – 11:30 AM" — one of SESSION_TIME_LABELS
+    # e.g. "10:30 AM – 12:30 PM" — one of SESSION_TIME_LABELS
     time = models.CharField(max_length=50)
     is_available = models.BooleanField(
         default=True,
@@ -61,10 +60,9 @@ class LearnAndWorkBooking(models.Model):
         Agriculture & Urban Farming | Fashion & Textile |
         Hospitality & Tourism | Security & Surveillance
 
-    Sessions (3 per day):
-        A: 9:30 AM – 11:30 AM
-        B: 12:00 PM – 2:00 PM
-        C: 3:00 PM – 5:00 PM
+    Sessions (2 per day):
+        A: 10:30 AM – 12:30 PM
+        B: 1:30 PM – 3:30 PM
 
     Days: 17–26 December 2026 (10 days)
     """
@@ -76,7 +74,7 @@ class LearnAndWorkBooking(models.Model):
     # e.g. "17 December 2026"
     date = models.CharField(max_length=50, db_index=True)
 
-    # e.g. "9:30 AM – 11:30 AM"
+    # e.g. "10:30 AM – 12:30 PM"
     time = models.CharField(max_length=50)
 
     # ── Group / School details ─────────────────────────────────────────────────
