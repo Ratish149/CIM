@@ -1,4 +1,3 @@
-from rest_framework import permissions
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 
 from startup.filters import StartUpRegistrationFilter
@@ -47,5 +46,3 @@ class StartUpRegistrationDetailView(RetrieveUpdateDestroyAPIView):
 
     queryset = StartUpRegistration.objects.all()
     serializer_class = StartUpRegistrationSerializer
-    permission_classes = [permissions.IsAdminUser]
-    http_method_names = ["get", "patch", "delete", "head", "options"]
