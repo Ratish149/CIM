@@ -37,11 +37,6 @@ class StartUpRegistrationListCreateView(ListCreateAPIView):
             return StartUpRegistrationListSerializer
         return StartUpRegistrationSerializer
 
-    def get_permissions(self):
-        if self.request.method == "POST":
-            return [permissions.AllowAny()]
-        return [permissions.IsAdminUser()]
-
 
 class StartUpRegistrationDetailView(RetrieveUpdateDestroyAPIView):
     """
