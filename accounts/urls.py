@@ -14,6 +14,7 @@ from .views import (
     UserLoginView,
     UserRegistrationView,
     UserRetrieveUpdateDestroyView,
+    UserSoftDeleteView,
     VerifyPasswordResetCodeView,
 )
 
@@ -23,6 +24,11 @@ urlpatterns = [
         "users/<int:pk>/",
         UserRetrieveUpdateDestroyView.as_view(),
         name="user-retrieve-update-destroy",
+    ),
+    path(
+        "users/<int:pk>/delete/",
+        UserSoftDeleteView.as_view(),
+        name="user-soft-delete",
     ),
     path("register/", UserRegistrationView.as_view(), name="user-registration"),
     path("login/", UserLoginView.as_view(), name="user-login"),

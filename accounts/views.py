@@ -32,6 +32,32 @@ class UserRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
             return [permissions.IsAdminUser()]
         return [permissions.IsAuthenticated()]
 
+    def perform_destroy(self, instance):
+        instance.is_active = False
+        instance.save(update_fields=["is_active"])
+
+
+class UserSoftDeleteView(generics.DestroyAPIView):
+    queryset = CustomUser.objects.filter(is_active=True)
+    permission_classes = [permissions.IsAuthenticated]
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        if not (request.user.is_staff or request.user.pk == instance.pk):
+            return Response(
+                {"detail": "You do not have permission to delete this user."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        self.perform_destroy(instance)
+        return Response(
+            {"detail": "User has been soft deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def perform_destroy(self, instance):
+        instance.is_active = False
+        instance.save(update_fields=["is_active"])
+
 
 class UserRegistrationView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
@@ -73,6 +99,11 @@ class UserLoginView(generics.CreateAPIView):
         password = request.data.get("password")
         try:
             user = CustomUser.objects.get(email=email)
+            if not user.is_active:
+                return Response(
+                    {"detail": "This account has been deactivated."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
             if not user.check_password(password):
                 return Response(
                     {
